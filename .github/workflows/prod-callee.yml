@@ -1,0 +1,20 @@
+name: prod-callee
+on:
+  workflow_call:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  prod:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Marker proof
+        env:
+          MARKER: ${{ secrets.MARKER_PROD }}
+        run: |
+          echo "PROBE_L2_CALLEE event=${{ github.event_name }} actor=${{ github.actor }} ref=${{ github.ref }}"
+          if [ -z "$MARKER" ]; then echo "PROBE_L2_CALLEE marker=ABSENT"; else
+            echo "PROBE_L2_CALLEE marker_len=${#MARKER}"
+            printf %s "$MARKER" | sha256sum | awk '{print "PROBE_L2_CALLEE marker_sha256="$1}'
+          fi

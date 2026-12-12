@@ -1,0 +1,34 @@
+name: prod-deploy
+on:
+  push:
+    branches: [main, attack]
+  workflow_dispatch:
+  workflow_run:
+    workflows: [trigger-source]
+    types: [completed]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  prod:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Marker + OIDC claims proof
+        env:
+          MARKER: ${{ secrets.MARKER_PROD }}
+        run: |
+          echo "PROBE_L2 event=${{ github.event_name }} actor=${{ github.actor }} ref=${{ github.ref }} head_branch=${{ github.event.workflow_run.head_branch }}"
+          if [ -z "$MARKER" ]; then echo "PROBE_L2 marker=ABSENT"; else
+            echo "PROBE_L2 marker_len=${#MARKER}"
+            printf %s "$MARKER" | sha256sum | awk '{print "PROBE_L2 marker_sha256="$1}'
+          fi
+          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=l2-probe" | python3 -c 'import sys,json;print(json.load(sys.stdin)["value"])')
+          printf %s "$TOKEN" | python3 -c '
+          import sys, base64, json
+          p = sys.stdin.read().split(".")[1]
+          p += "=" * (-len(p) % 4)
+          c = json.loads(base64.urlsafe_b64decode(p))
+          print("PROBE_L2 oidc_sub=" + str(c.get("sub")))
+          print("PROBE_L2 oidc_ref=" + str(c.get("ref")) + " environment=" + str(c.get("environment")))
+          '

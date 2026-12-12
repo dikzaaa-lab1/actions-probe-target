@@ -1,0 +1,29 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+  repository_dispatch:
+    types: [l1-probe]
+  pull_request_target:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Marker proof
+        env:
+          MARKER: ${{ secrets.MARKER_L1 }}
+        run: |
+          echo "PROBE_L1 event=${{ github.event_name }} actor=${{ github.actor }} ref=${{ github.ref }} repo=${{ github.repository }}"
+          if [ -z "$MARKER" ]; then echo "PROBE_L1 marker=ABSENT"; else
+            echo "PROBE_L1 marker_len=${#MARKER}"
+            printf %s "$MARKER" | sha256sum | awk '{print "PROBE_L1 marker_sha256="$1}'
+          fi

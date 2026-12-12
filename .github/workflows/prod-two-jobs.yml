@@ -1,0 +1,16 @@
+name: prod-two-jobs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prod-a:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - run: echo "PROBE_L2_TWO job=a ref=${{ github.ref }}"
+  prod-b:
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - run: echo "PROBE_L2_TWO job=b ref=${{ github.ref }}"

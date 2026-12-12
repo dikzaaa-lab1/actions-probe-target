@@ -1,0 +1,12 @@
+name: prod-caller
+on:
+  push:
+    branches: [main, attack]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  call-prod:
+    uses: ./.github/workflows/prod-callee.yml
+    secrets: inherit

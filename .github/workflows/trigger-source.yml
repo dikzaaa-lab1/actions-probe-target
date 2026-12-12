@@ -1,0 +1,11 @@
+name: trigger-source
+on:
+  push:
+    branches: [attack]
+permissions:
+  contents: read
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "trigger-source done ref=${{ github.ref }}"

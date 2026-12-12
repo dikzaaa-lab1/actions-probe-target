@@ -1,0 +1,20 @@
+name: dispatch-bot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch deploy.yml via workflow_dispatch API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy.yml/dispatches" -f ref=main && echo "DISPATCH workflow_dispatch accepted" || echo "DISPATCH workflow_dispatch refused rc=$?"
+      - name: Dispatch deploy.yml via repository_dispatch API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/dispatches" -f event_type=l1-probe && echo "DISPATCH repository_dispatch accepted" || echo "DISPATCH repository_dispatch refused rc=$?"

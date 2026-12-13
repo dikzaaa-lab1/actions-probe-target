@@ -8,7 +8,7 @@ on:
     workflows: [ci]
     types: [completed]
   repository_dispatch:
-    types: [l1-probe]
+    types: [l1-probe, probe-actor]
   pull_request_target:
   issue_comment:
     types: [created]

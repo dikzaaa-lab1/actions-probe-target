@@ -1,0 +1,16 @@
+name: caller-repodispatch
+on:
+  repository_dispatch:
+    types: [probe-actor]
+jobs:
+  call-deploy:
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+
+
+
+
+
+
+
+

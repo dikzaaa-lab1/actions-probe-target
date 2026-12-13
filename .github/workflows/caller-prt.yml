@@ -1,0 +1,14 @@
+name: caller-prt
+on:
+  pull_request_target:
+jobs:
+  call-deploy:
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+
+
+
+
+
+
+
